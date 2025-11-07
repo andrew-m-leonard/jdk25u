@@ -27,7 +27,7 @@
  *
  * @library /test/lib
  * @modules jdk.incubator.vector java.base/jdk.internal.vm.annotation
- * @run testng/othervm -XX:-TieredCompilation -XX:-EnableVectorSupport Byte64VectorLoadStoreTests
+ * @run testng/othervm -XX:-TieredCompilation -XX:+UnlockExperimentalVMOptions -XX:-EnableVectorSupport Byte64VectorLoadStoreTests
  *
  */
 
