@@ -154,6 +154,11 @@ public class WindowsHelper {
         // Put msiexec in .bat file because can't pass value of TARGETDIR
         // property containing spaces through ProcessBuilder properly.
         // Set folder permissions to allow msiexec unpack msi bundle.
+        // Delete unpackDir before running msiexec to avoid 1603/1618 collisions
+        // when the same TARGETDIR path is reused across test cases in a batch run.
+        if (Files.isDirectory(unpackDir)) {
+            TKit.deleteDirectoryRecursive(unpackDir);
+        }
         TKit.createTextFile(unpackBat, List.of(
                 String.format("icacls \"%s\" /inheritance:e /grant Users:M",
                         destinationDir),
@@ -162,7 +167,7 @@ public class WindowsHelper {
                 "/a",
                 String.format("\"%s\"", msiPath),
                 "/qn",
-                String.format("TARGETDIR=\"%s\\\"",
+                String.format("TARGETDIR=\"%s\"",
                         unpackDir.toAbsolutePath().normalize())))));
         runMsiexecWithRetries(Executor.of("cmd", "/c", unpackBat.toString()), Optional.empty());
 
