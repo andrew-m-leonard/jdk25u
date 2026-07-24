@@ -235,10 +235,10 @@ public class WindowsHelper {
 
     record TransientMsi(Path path) {
         static TransientMsi create(JPackageCommand cmd) {
-            var outputMsiPath = cmd.outputBundle().normalize();
+            var outputMsiPath = cmd.outputBundle().toAbsolutePath().normalize();
             if (isPathTooLong(outputMsiPath)) {
                 return toSupplier(() -> {
-                    var transientMsiPath = TKit.createTempDirectory("msi-copy").resolve("a.msi").normalize();
+                    var transientMsiPath = TKit.createTempDirectory("msi-copy").resolve("a.msi").toAbsolutePath().normalize();
                     TKit.trace(String.format("Copy [%s] to [%s]", outputMsiPath, transientMsiPath));
                     Files.copy(outputMsiPath, transientMsiPath);
                     return new TransientMsi(transientMsiPath);
