@@ -159,6 +159,7 @@ public class WindowsHelper {
         if (Files.isDirectory(unpackDir)) {
             TKit.deleteDirectoryRecursive(unpackDir);
         }
+        final Path msiUnpackLog = destinationDir.resolve("unpack-msi.log");
         TKit.createTextFile(unpackBat, List.of(
                 String.format("icacls \"%s\" /inheritance:e /grant Users:M",
                         destinationDir),
@@ -168,8 +169,10 @@ public class WindowsHelper {
                 String.format("\"%s\"", msiPath),
                 "/qn",
                 String.format("TARGETDIR=\"%s\\\"",
-                        unpackDir.toAbsolutePath().normalize())))));
-        runMsiexecWithRetries(Executor.of("cmd", "/c", unpackBat.toString()), Optional.empty());
+                        unpackDir.toAbsolutePath().normalize()),
+                "/L*v",
+                String.format("\"%s\"", msiUnpackLog.toAbsolutePath())))));
+        runMsiexecWithRetries(Executor.of("cmd", "/c", unpackBat.toString()).dumpOutput(), Optional.empty());
 
         //
         // WiX3 uses "." as the value of "DefaultDir" field for "ProgramFiles64Folder" folder in msi's Directory table
