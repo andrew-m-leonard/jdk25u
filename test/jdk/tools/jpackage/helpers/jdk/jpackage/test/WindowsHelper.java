@@ -77,7 +77,7 @@ public class WindowsHelper {
         Executor.Result result = null;
         final boolean isUnpack = misexec.getExecutable().orElseThrow().equals(Path.of("cmd"));
         final List<String> origArgs = msiLog.isPresent() ? misexec.getAllArguments() : null;
-        for (int attempt = 0; attempt < 25; ++attempt) {
+        for (int attempt = 0; attempt < 60; ++attempt) {
             msiLog.ifPresent(v -> misexec.clearArguments().addArguments(origArgs).addArgument("/L*v").addArgument(v));
             result = misexec.executeWithoutExitCodeCheck();
 
