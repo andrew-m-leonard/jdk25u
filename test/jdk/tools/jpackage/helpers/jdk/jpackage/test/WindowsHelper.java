@@ -162,7 +162,7 @@ public class WindowsHelper {
                 "/a",
                 String.format("\"%s\"", msiPath),
                 "/qn",
-                String.format("TARGETDIR=\"%s\\\"",
+                String.format("TARGETDIR=\"%s\"",
                         unpackDir.toAbsolutePath().normalize())))));
         runMsiexecWithRetries(Executor.of("cmd", "/c", unpackBat.toString()), Optional.empty());
 
