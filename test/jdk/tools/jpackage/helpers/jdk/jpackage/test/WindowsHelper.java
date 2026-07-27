@@ -77,7 +77,7 @@ public class WindowsHelper {
         Executor.Result result = null;
         final boolean isUnpack = misexec.getExecutable().orElseThrow().equals(Path.of("cmd"));
         final List<String> origArgs = msiLog.isPresent() ? misexec.getAllArguments() : null;
-        for (int attempt = 0; attempt < 8; ++attempt) {
+        for (int attempt = 0; attempt < 25; ++attempt) {
             msiLog.ifPresent(v -> misexec.clearArguments().addArguments(origArgs).addArgument("/L*v").addArgument(v));
             result = misexec.executeWithoutExitCodeCheck();
 
@@ -154,11 +154,6 @@ public class WindowsHelper {
         // Put msiexec in .bat file because can't pass value of TARGETDIR
         // property containing spaces through ProcessBuilder properly.
         // Set folder permissions to allow msiexec unpack msi bundle.
-        // Delete unpackDir before running msiexec to avoid 1603/1618 collisions
-        // when the same TARGETDIR path is reused across test cases in a batch run.
-        if (Files.isDirectory(unpackDir)) {
-            TKit.deleteDirectoryRecursive(unpackDir);
-        }
         TKit.createTextFile(unpackBat, List.of(
                 String.format("icacls \"%s\" /inheritance:e /grant Users:M",
                         destinationDir),
@@ -232,10 +227,10 @@ public class WindowsHelper {
 
     record TransientMsi(Path path) {
         static TransientMsi create(JPackageCommand cmd) {
-            var outputMsiPath = cmd.outputBundle().toAbsolutePath().normalize();
+            var outputMsiPath = cmd.outputBundle().normalize();
             if (isPathTooLong(outputMsiPath)) {
                 return toSupplier(() -> {
-                    var transientMsiPath = TKit.createTempDirectory("msi-copy").resolve("a.msi").toAbsolutePath().normalize();
+                    var transientMsiPath = TKit.createTempDirectory("msi-copy").resolve("a.msi").normalize();
                     TKit.trace(String.format("Copy [%s] to [%s]", outputMsiPath, transientMsiPath));
                     Files.copy(outputMsiPath, transientMsiPath);
                     return new TransientMsi(transientMsiPath);
